@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <style>
+        *{box-sizing: border-box;}
+
         body{
             position: relative;height: 100dvh;width: 100dvw;
         }
@@ -38,6 +40,14 @@ border-top: darkblue 5px solid;
             font-size: 24px;
             font-family: monospace;
             position: absolute;
+            border: 2px transparent solid;
+            border-radius: 5px;
+            padding: 2px 8px;
+            cursor: move;
+        }
+
+        .movableChar:hover{
+            border-color: cornflowerblue;
         }
 
     </style>
@@ -76,10 +86,13 @@ const applyWord = (word=el_inputField.value)=>{
         const el_char = document.createElement('span')
         el_char.classList = 'movableChar'
         el_char.textContent = char
-        //magic number 20 for spacing, just looking neat, not an "ONLY ACCEPTABLE" value
-        el_char.style.setProperty('left',`${i*20}px`)
+
+        //magic number for spacing, just looking neat
+        const x = i * 24
+        el_char.style.setProperty('left',`${x}px`)
+        
         //for clear further calculations on movement
-        el_char.setAttribute('x',i*20)
+        el_char.setAttribute('x',x)
 
 //TODO: make word appear n the center
 
