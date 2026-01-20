@@ -1,41 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <style>
-        *{box-sizing: border-box;}
-
-        body{
-            position: relative;height: 100dvh;width: 100dvw;
+        * {
+            box-sizing: border-box;
         }
-
-        #el_inputField{
-            width: 30em;padding: 1em;
+        
+        body {
+            position: relative;
+            height: 100dvh;
+            width: 100dvw;
         }
-
-        #el_applyButton{
+        
+        #el_inputField {
+            width: 30em;
             padding: 1em;
         }
-
-        #el_inputContainer{
+        
+        #el_applyButton {
+            padding: 1em;
+        }
+        
+        #el_inputContainer {
             position: absolute;
-            left:0;
+            left: 0;
             right: 0;
             bottom: 0;
-            top:0;
+            top: 0;
             margin: auto;
             display: flex;
             width: fit-content;
             height: fit-content;
-background-color: cornflowerblue;
-border-top: darkblue 5px solid;
+            background-color: cornflowerblue;
+            border-top: darkblue 5px solid;
         }
-
-        #el_charContainer{
-        }
-
+        
         .movableChar {
             font-size: 24px;
             font-family: monospace;
@@ -44,115 +47,127 @@ border-top: darkblue 5px solid;
             border-radius: 5px;
             padding: 2px 8px;
             cursor: grab;
+            user-select: none;
         }
-
-        .movableChar:hover{
+        
+        .movableChar:hover {
             border-color: cornflowerblue;
         }
-
-        .movableChar.selected{color: crimson;}
+        
+        .movableChar.selected {
+            color: crimson;
+        }
     </style>
 </head>
-<body>
-    
-</body>
+
+<body></body>
 
 <script>
-    let drag_offset = {x:0,y:0}
     let is_dragging = false
     let leading = null
 
-const el_inputField = document.createElement('input')
-el_inputField.id = 'el_inputField'
-el_inputField.type='text'
-el_inputField.maxLength = 30
+    const drag_start_mouse = {
+        x: 0,
+        y: 0
+    }
+    const drag_start_positions = new Map()
 
-const el_applyButton = document.createElement('button')
-el_applyButton.id = 'el_applyButton'
-el_applyButton.textContent = 'apply'
-el_applyButton.addEventListener('click',()=>{
-    el_inputField.value.split('').forEach((char,i) => {
-        if(char===' ') return
+    const selected_keyword = 'selected'
+    const selected_elements = new Set()
 
-        const el_char = document.createElement('span')
-        el_char.classList = 'movableChar'
-        el_char.textContent = char
+    const el_inputField = document.createElement('input')
+    el_inputField.id = 'el_inputField'
+    el_inputField.type = 'text'
+    el_inputField.maxLength = 30
 
-        //magic number for spacing, just looking neat
-        const x = i * 24
-        const y = 0
-        el_char.style.setProperty('left',`${x}px`)
-        
-        //for clear further calculations on movement
-        el_char.setAttribute('x',x)
-        el_char.setAttribute('y',y)
+    const el_applyButton = document.createElement('button')
+    el_applyButton.id = 'el_applyButton'
+    el_applyButton.textContent = 'apply'
 
-        el_char.addEventListener('click', (e)=>onCharClick(e,el_char))
+    const el_inputContainer = document.createElement('div')
+    el_inputContainer.id = 'el_inputContainer'
+    el_inputContainer.append(el_inputField, el_applyButton)
 
-        el_char.addEventListener('mousedown',(e)=>{
-            if(e.ctrlKey)return
+    const el_charContainer = document.createElement('div')
+    el_charContainer.id = 'el_charContainer'
 
-            is_dragging = true
-            
-            leading = el_char
+    document.body.append(el_inputContainer, el_charContainer)
 
-            drag_offset.x = e.clientX - el_char.offsetLeft
-            drag_offset.y = e.clientY - el_char.offsetTop
+    const onCharClick = (e, el) => {
+        if (!e.ctrlKey) return
+
+        if (el.classList.contains(selected_keyword)) {
+            el.classList.remove(selected_keyword)
+            selected_elements.delete(el)
+        } else {
+            el.classList.add(selected_keyword)
+            selected_elements.add(el)
+        }
+    }
+
+    const startDrag = (e, el) => {
+        if (e.ctrlKey) return
+
+        is_dragging = true
+        leading = el
+
+        drag_start_mouse.x = e.clientX
+        drag_start_mouse.y = e.clientY
+
+        drag_start_positions.clear()
+
+        const targets = selected_elements.has(el) ?
+            [...selected_elements] :
+            [el]
+
+        targets.forEach(t => {
+            drag_start_positions.set(t, {
+                x: t.offsetLeft,
+                y: t.offsetTop
+            })
         })
-//TODO: make word appear n the center
-
-        el_charContainer.append(el_char)
-    });
-    el_inputField.value = ''
-})
-
-const el_inputContainer = document.createElement('div')
-el_inputContainer.id = 'el_inputContainer'
-el_inputContainer.append(el_inputField,el_applyButton)
-
-//for all letters to reuse space after new word applied
-const el_charContainer = document.createElement('div')
-el_charContainer.id = 'el_charContainer'
-
-document.body.append(el_inputContainer,el_charContainer)
-
-const selected_keyword = 'selected'
-const selected_elements = new Set()
-const onCharClick = (e,el)=>{
-    if(!e.ctrlKey)return
-    if(el.classList.contains(selected_keyword)) {
-        el.classList.remove(selected_keyword)
-        selected_elements.delete(el)
     }
-    else {
-        el.classList.add(selected_keyword)
-        selected_elements.add(el)
-    }
-}
 
-document.addEventListener('mouseup',e=>{
-    is_dragging = false
-    leading = null
-})
+    document.addEventListener('mousemove', e => {
+        if (!is_dragging || !leading) return
 
-document.addEventListener('mousemove',e=>{
-    if(!is_dragging) return
+        const dx = e.clientX - drag_start_mouse.x
+        const dy = e.clientY - drag_start_mouse.y
 
-    if(!selected_elements.has(leading)){
-        const x = e.clientX+drag_offset.x//-leading.getAttribute('x')
-        const y = e.clientY+drag_offset.y//-leading.getAttribute('y')
-        console.log(x,y)
-        leading.style.setProperty('left',`${x}px`)
-        leading.style.setProperty('top',`${y}px`)
-    }
-    [...selected_elements].forEach((el,i)=>{
-        const x = e.clientX+drag_offset.x+leading.offsetLeft-el.offsetLeft
-        const y = e.clientY+drag_offset.y+leading.offsetTop-el.offsetTop
-        console.log(i,x,y)
-        el.style.setProperty('left',`${x}px`)
-        el.style.setProperty('top',`${y}px`)
+        drag_start_positions.forEach((pos, el) => {
+            el.style.left = `${pos.x + dx}px`
+            el.style.top = `${pos.y + dy}px`
+        })
     })
-})
 
+    document.addEventListener('mouseup', () => {
+        is_dragging = false
+        leading = null
+        drag_start_positions.clear()
+    })
+
+    el_applyButton.addEventListener('click', () => {
+        el_inputField.value.split('').forEach((char, i) => {
+            if (char === ' ') return
+
+            const el_char = document.createElement('span')
+            el_char.classList = 'movableChar'
+            el_char.textContent = char
+
+            const x = i * 24
+            const y = 0
+
+            el_char.style.left = `${x}px`
+            el_char.style.top = `${y}px`
+
+            el_char.addEventListener('click', e => onCharClick(e, el_char))
+            el_char.addEventListener('mousedown', e => startDrag(e, el_char))
+
+            el_charContainer.append(el_char)
+        })
+
+        el_inputField.value = ''
+    })
 </script>
+
 </html>
