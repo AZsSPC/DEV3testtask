@@ -71,6 +71,8 @@ document.body.append(el_inputContainer,el_charContainer)
 
 const applyWord = (word=el_inputField.value)=>{
     word.split('').forEach((char,i) => {
+        if(char===' ') return
+
         const el_char = document.createElement('span')
         el_char.classList = 'movableChar'
         el_char.textContent = char
