@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            position: relative;height: 100dvh;width: 100dvw;
+        }
+
+        #el_inputField{
+            width: 30em;padding: 1em;
+        }
+
+        #el_applyButton{
+            padding: 1em;
+        }
+
+        #el_inputContainer{
+            position: absolute;
+            left:0;
+            right: 0;
+            bottom: 0;
+            top:0;
+            margin: auto;
+            display: flex;
+            width: fit-content;
+            height: fit-content;
+background-color: cornflowerblue;
+border-top: darkblue 5px solid;
+        }
+
+        #el_charContainer{
+        }
+
+        .movableChar {
+            position: absolute;
+        }
+
+    </style>
+</head>
+<body>
+    
+</body>
+
+<script>
+
+const el_inputField = document.createElement('input')
+el_inputField.id = 'el_inputField'
+el_inputField.type='text'
+
+const el_applyButton = document.createElement('button')
+el_applyButton.id = 'el_applyButton'
+el_applyButton.textContent = 'apply'
+el_applyButton.addEventListener('click',()=>{
+    alert(el_inputField.value)
+})
+const el_inputContainer = document.createElement('div')
+el_inputContainer.id = 'el_inputContainer'
+el_inputContainer.append(el_inputField,el_applyButton)
+
+//for all letters to reuse space after new word applied
+const el_charContainer = document.createElement('div')
+el_charContainer.id = 'el_charContainer'
+
+document.body.append(el_inputContainer,el_charContainer)
+
+
+
+</script>
+</html>
