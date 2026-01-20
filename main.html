@@ -50,6 +50,7 @@ border-top: darkblue 5px solid;
             border-color: cornflowerblue;
         }
 
+        .movableChar.selected{color: crimson;}
     </style>
 </head>
 <body>
@@ -94,10 +95,30 @@ const applyWord = (word=el_inputField.value)=>{
         //for clear further calculations on movement
         el_char.setAttribute('x',x)
 
+        el_char.addEventListener('click', (e)=>onCharClick(e,el_char))
+
 //TODO: make word appear n the center
 
         el_charContainer.append(el_char)
     });
+}
+
+const selected_keyword = 'selected'
+const selected_elements = new Set()
+const onCharClick = (e,el)=>{
+    if(!e.ctrlKey)return
+    if(el.classList.contains(selected_keyword)) {
+        el.classList.remove(selected_keyword)
+        selected_elements.delete(el)
+    }
+    else {
+        el.classList.add(selected_keyword)
+        selected_elements.add(el)
+    }
+}
+
+const moveSelected = ()=>{
+
 }
 
 </script>
