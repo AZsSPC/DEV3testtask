@@ -16,26 +16,26 @@
             width: 100dvw;
         }
         
-        #el_inputField {
-            width: 30em;
+        #inputField {
+            width: 100%;
             padding: 1em;
         }
         
-        #el_applyButton {
+        #applyButton {
             padding: 1em;
         }
         
-        #el_inputContainer {
+        #inputContainer {
             position: absolute;
             left: 0;
             right: 0;
-            bottom: 0;
             top: 0;
+            bottom: 0;
             margin: auto;
             display: flex;
+            flex-direction: column;
             width: fit-content;
             height: fit-content;
-            background-color: cornflowerblue;
             border-top: darkblue 5px solid;
         }
         
@@ -57,12 +57,31 @@
         .movableChar.selected {
             color: crimson;
         }
+        
+        #selectionBox {
+            position: absolute;
+            border: 1px dashed #3399ff;
+            background-color: rgba(51, 153, 255, 0.15);
+            pointer-events: none;
+            display: none;
+        }
+        
+        #hint {
+            color: cornflowerblue;
+            padding: 1em
+        }
     </style>
 </head>
 
 <body></body>
 
 <script>
+    let is_selecting = false
+    const select_start = {
+        x: 0,
+        y: 0
+    }
+
     let is_dragging = false
     let leading = null
 
@@ -76,22 +95,29 @@
     const selected_elements = new Set()
 
     const el_inputField = document.createElement('input')
-    el_inputField.id = 'el_inputField'
+    el_inputField.id = 'inputField'
     el_inputField.type = 'text'
     el_inputField.maxLength = 30
 
     const el_applyButton = document.createElement('button')
-    el_applyButton.id = 'el_applyButton'
+    el_applyButton.id = 'applyButton'
     el_applyButton.textContent = 'apply'
 
     const el_inputContainer = document.createElement('div')
-    el_inputContainer.id = 'el_inputContainer'
-    el_inputContainer.append(el_inputField, el_applyButton)
+    el_inputContainer.id = 'inputContainer'
+
+    const el_hint = document.createElement('span')
+    el_hint.textContent = 'Draw mouse or hold Ctrl to select multiple characters'
+    el_hint.id = 'hint'
+    el_inputContainer.append(el_inputField, el_applyButton, el_hint)
 
     const el_charContainer = document.createElement('div')
-    el_charContainer.id = 'el_charContainer'
+    el_charContainer.id = 'charContainer'
 
-    document.body.append(el_inputContainer, el_charContainer)
+    const el_selectionBox = document.createElement('div')
+    el_selectionBox.id = 'selectionBox'
+
+    document.body.append(el_inputContainer, el_charContainer, el_selectionBox)
 
     const onCharClick = (e, el) => {
         if (!e.ctrlKey) return
@@ -116,9 +142,7 @@
 
         drag_start_positions.clear()
 
-        const targets = selected_elements.has(el) ?
-            [...selected_elements] :
-            [el]
+        const targets = selected_elements.has(el) ? [...selected_elements] : [el]
 
         targets.forEach(t => {
             drag_start_positions.set(t, {
@@ -128,7 +152,40 @@
         })
     }
 
+    document.addEventListener('mousedown', e => {
+        if (e.button !== 0) return
+        if (e.target.classList.contains('movableChar')) return
+
+        is_selecting = true
+        select_start.x = e.clientX
+        select_start.y = e.clientY
+
+        el_selectionBox.style.display = 'block'
+        el_selectionBox.style.left = `${select_start.x}px`
+        el_selectionBox.style.top = `${select_start.y}px`
+        el_selectionBox.style.width = '0px'
+        el_selectionBox.style.height = '0px'
+
+        if (!e.ctrlKey) {
+            selected_elements.forEach(el => el.classList.remove(selected_keyword))
+            selected_elements.clear()
+        }
+    })
+
     document.addEventListener('mousemove', e => {
+        if (is_selecting) {
+            const x = Math.min(e.clientX, select_start.x)
+            const y = Math.min(e.clientY, select_start.y)
+            const w = Math.abs(e.clientX - select_start.x)
+            const h = Math.abs(e.clientY - select_start.y)
+
+            el_selectionBox.style.left = `${x}px`
+            el_selectionBox.style.top = `${y}px`
+            el_selectionBox.style.width = `${w}px`
+            el_selectionBox.style.height = `${h}px`
+            return
+        }
+
         if (!is_dragging || !leading) return
 
         const dx = e.clientX - drag_start_mouse.x
@@ -141,12 +198,36 @@
     })
 
     document.addEventListener('mouseup', () => {
+        if (is_selecting) {
+            const box = el_selectionBox.getBoundingClientRect()
+
+            document.querySelectorAll('.movableChar').forEach(el => {
+                const r = el.getBoundingClientRect()
+
+                const hit =
+                    r.left < box.right &&
+                    r.right > box.left &&
+                    r.top < box.bottom &&
+                    r.bottom > box.top
+
+                if (hit) {
+                    el.classList.add(selected_keyword)
+                    selected_elements.add(el)
+                }
+            })
+
+            el_selectionBox.style.display = 'none'
+            is_selecting = false
+        }
+
         is_dragging = false
         leading = null
         drag_start_positions.clear()
     })
 
     el_applyButton.addEventListener('click', () => {
+        const startX = window.innerWidth / 2 - (el_inputField.value.length * 12)
+        const startY = window.innerHeight / 2 - 120
         el_inputField.value.split('').forEach((char, i) => {
             if (char === ' ') return
 
@@ -154,11 +235,8 @@
             el_char.classList = 'movableChar'
             el_char.textContent = char
 
-            const x = i * 24
-            const y = 0
-
-            el_char.style.left = `${x}px`
-            el_char.style.top = `${y}px`
+            el_char.style.left = `${startX + i * 24}px`
+            el_char.style.top = `${startY}px`
 
             el_char.addEventListener('click', e => onCharClick(e, el_char))
             el_char.addEventListener('mousedown', e => startDrag(e, el_char))
@@ -168,6 +246,8 @@
 
         el_inputField.value = ''
     })
+
+    //TODO: ability to switch and avoid overlapping chars on movement
 </script>
 
 </html>
