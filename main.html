@@ -35,6 +35,8 @@ border-top: darkblue 5px solid;
         }
 
         .movableChar {
+            font-size: 24px;
+            font-family: monospace;
             position: absolute;
         }
 
@@ -49,12 +51,13 @@ border-top: darkblue 5px solid;
 const el_inputField = document.createElement('input')
 el_inputField.id = 'el_inputField'
 el_inputField.type='text'
+el_inputField.maxLength = 30
 
 const el_applyButton = document.createElement('button')
 el_applyButton.id = 'el_applyButton'
 el_applyButton.textContent = 'apply'
 el_applyButton.addEventListener('click',()=>{
-    alert(el_inputField.value)
+    applyWord()
 })
 const el_inputContainer = document.createElement('div')
 el_inputContainer.id = 'el_inputContainer'
@@ -66,7 +69,21 @@ el_charContainer.id = 'el_charContainer'
 
 document.body.append(el_inputContainer,el_charContainer)
 
+const applyWord = (word=el_inputField.value)=>{
+    word.split('').forEach((char,i) => {
+        const el_char = document.createElement('span')
+        el_char.classList = 'movableChar'
+        el_char.textContent = char
+        //magic number 20 for spacing, just looking neat, not an "ONLY ACCEPTABLE" value
+        el_char.style.setProperty('left',`${i*20}px`)
+        //for clear further calculations on movement
+        el_char.setAttribute('x',i*20)
 
+//TODO: make word appear n the center
+
+        el_charContainer.append(el_char)
+    });
+}
 
 </script>
 </html>
